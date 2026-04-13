@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Study 3: Orchestrating Asynchronous Data Pipelines</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="glass-card animate-on-load slide-down">
+            <h1>Orchestrating Asynchronous Data Pipelines</h1>
+            <div class="subtitle">Case Study 3 • Introduction to Data Science</div>
+            
+            <div class="student-info">
+                <div class="info-badge"><span>Course</span> 21CSS304T</div>
+                <div class="info-badge"><span>Student</span> Santhiya B</div>
+                <div class="info-badge"><span>Register</span> RA2311026050088</div>
+                <div class="info-badge"><span>Dept</span> CSE AIML D</div>
+                <div class="info-badge"><span>Institution</span> SRM Institute of Science and Technology</div>
+                <div class="info-badge"><span>Instructor</span> Dr. M. Maragatharajan</div>
+                <div class="info-badge"><span>Date</span> 13th April 2026</div>
+            </div>
+        </header>
+
+        <div class="grid-2-col">
+            <!-- Abstract -->
+            <section class="glass-card animate-on-load fade-in delay-1">
+                <div class="section-icon">📄</div>
+                <h2>Abstract</h2>
+                <p>In modern data-driven applications, handling large-scale data ingestion efficiently is a critical challenge. Traditional synchronous architectures often lead to performance bottlenecks due to blocking operations.</p>
+                <p>This case study presents the design and implementation of an asynchronous data pipeline using <strong>Celery</strong> and <strong>RabbitMQ</strong> integrated with a Flask REST API and PostgreSQL database. By decoupling task execution from request handling, the system achieves improved scalability, reduced latency, and efficient resource utilization.</p>
+            </section>
+
+            <!-- Problem Statement -->
+            <section class="glass-card animate-on-load fade-in delay-2">
+                <div class="section-icon">⚠️</div>
+                <h2>Problem Statement</h2>
+                <div class="problem-grid">
+                    <div class="problem-box">
+                        <h3>Existing Issues</h3>
+                        <ul>
+                            <li>Flask API processes tasks synchronously</li>
+                            <li>Each request waits until completion</li>
+                            <li>Long-running tasks block the server</li>
+                            <li>System cannot handle concurrent users</li>
+                        </ul>
+                    </div>
+                    <div class="problem-box highlight-box">
+                        <h3>Objective</h3>
+                        <p>Design a non-blocking, scalable architecture where:</p>
+                        <ul>
+                            <li>Tasks run in the background</li>
+                            <li>API remains highly responsive</li>
+                            <li>System supports high concurrency</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Architecture & Implementation -->
+        <section class="glass-card animate-on-load slide-up delay-3">
+            <div class="section-icon">⚙️</div>
+            <h2>System Architecture</h2>
+            <div class="architecture-flow">
+                <div class="arch-node">Client<br/><small>Web Scraper</small></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node active">Flask API<br/><small>Endpoints</small></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node queue">Celery Queue<br/><small>via RabbitMQ</small></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node worker">Worker Nodes<br/><small>Background Jobs</small></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node db">PostgreSQL<br/><small>Database</small></div>
+            </div>
+
+            <div class="code-preview">
+                <div class="code-header">
+                    <span>app.py (Non-blocking Route)</span>
+                </div>
+                <pre><code>@app.route('/submit-data', methods=['POST'])
+def submit_data():
+    data = request.get_json()
+    # Offload the task asynchronously instantly
+    task = process_data_task.delay(data) 
+    return jsonify({"message": "Queued", "task_id": task.id}), 202</code></pre>
+            </div>
+        </section>
+
+        <!-- Simulation Results Section -->
+        <section class="glass-card results-section animate-on-load fade-in delay-4">
+            <div class="section-title-wrapper">
+                <div class="section-icon">📈</div>
+                <h2>Live Simulation & Visualization</h2>
+            </div>
+            <p class="results-desc">Executing the pipeline simulation provides a clear empirical comparison between the traditional synchronous model and our asynchronous Celery architecture. Notice the massive difference in main-thread blocking latency.</p>
+            
+            <div class="metrics-dashboard">
+                <div class="metric-card sync">
+                    <h4>Synchronous API</h4>
+                    <div class="metric-value">~62.9 ms</div>
+                    <div class="metric-label">Avg Blocked Latency</div>
+                </div>
+                <div class="metric-card sync">
+                    <h4>Synchronous API</h4>
+                    <div class="metric-value">15.9</div>
+                    <div class="metric-label">Records / Sec</div>
+                </div>
+                <div class="metric-card async">
+                    <h4>Asynchronous API</h4>
+                    <div class="metric-value">~0.1 ms</div>
+                    <div class="metric-label">Avg Blocked Latency</div>
+                </div>
+                <div class="metric-card async">
+                    <h4>Asynchronous API</h4>
+                    <div class="metric-value">31.4</div>
+                    <div class="metric-label">Records / Sec</div>
+                </div>
+            </div>
+
+            <div class="image-showcase">
+                <img src="pipeline_results.png" alt="Data Science Graphs of Sync vs Async Pipeline" />
+                <div class="image-caption">Six empirical graphs visually comparing Response Time, Queue Lengths, Throughput, and Distributions generated live via Python Matplotlib.</div>
+            </div>
+        </section>
+
+        <!-- Conclusion -->
+        <section class="glass-card animate-on-load fill-in delay-5">
+             <div class="section-icon">🎯</div>
+            <h2>Conclusion & Future Work</h2>
+            <p>The implementation of an asynchronous data pipeline significantly improves system efficiency. By decoupling task execution from request handling, the system becomes scalable, responsive, and robust. Technologies like Celery and RabbitMQ provide a reliable framework for distributed task processing in modern applications.</p>
+            <div class="tags">
+                <span class="tag">Kubernetes Deployment</span>
+                <span class="tag">Auto-scaling Workers</span>
+                <span class="tag">Cloud Integration (AWS SQS)</span>
+                <span class="tag">Monitoring Dashboards</span>
+            </div>
+        </section>
+
+        <footer>
+            <p>Created for Data Science Case Study • Code: 21CSS304T</p>
+        </footer>
+    </div>
+
+    <script>
+        // Simple Intersection Observer for scroll animations
+        document.addEventListener("DOMContentLoaded", () => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.animate-on-load').forEach(el => {
+                // Pause animations initially unless they are at the top
+                el.style.animationPlayState = 'paused';
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>
